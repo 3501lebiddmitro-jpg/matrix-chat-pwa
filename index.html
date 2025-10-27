@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Matrix Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <script src="./login.js"></script>
+  <script src="./sidebar.js"></script>
+  <script src="./messages.js"></script>
+  <style>
+    .chat-shell { min-height: 80vh; }
+    .sidebar { min-width: 270px; }
+    .chat-area { flex: 1 1 auto; }
+    .message-input { min-height: 80px; }
+    .room-list li { padding: 8px; transition: background-color .2s; }
+    .room-list li:hover { background-color: #e0e7ff; }
+    .room-list li.active { background-color: #bfdbfe; font-weight: 500; }
+  </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center p-4">
+  <div x-data="chatApp()" x-init="loadSession()" class="chat-shell bg-white rounded-lg shadow-lg flex w-full max-w-6xl overflow-hidden">
+    <div id="sidebar-container"></div>
+    <div class="chat-area p-4 flex flex-col gap-4">
+      <div id="login-container"></div>
+      <div id="messages-container" class="flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    async function loadFragment(id, path) {
+      const html = await fetch(path).then(r => r.text());
+      document.getElementById(id).innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadFragment('login-container', './login.html');
+      await loadFragment('sidebar-container', './sidebar.html');
+      await loadFragment('messages-container', './messages.html');
+    });
+
+    function chatApp() {
+      return {
+        username: '',
+        password: '',
+        accessToken: '',
+        userId: '',
+        roomId: '',
+        joinRoomId: '',
+        newRoomName: '',
+        newRoomId: '',
+        rooms: [],
+        messages: [],
+        newMessage: '',
+        inviteUser: '',
+        error: '',
+        lastSyncToken: '',
+        refreshTimer: null,
+
+        async afterLogin() {
+          if (!this.refreshTimer) {
+            this.refreshTimer = setInterval(() => {
+              if (this.accessToken) {
+                if (typeof this.fetchRoomsWithNames === 'function') this.fetchRoomsWithNames();
+                if (typeof this.fetchMessages === 'function') this.fetchMessages();
+              }
+            }, 5000);
+          }
+        },
+
+        saveSession() {
+          if (this.accessToken) {
+            localStorage.setItem('mx_access_token', this.accessToken);
+            localStorage.setItem('mx_user_id', this.userId || '');
+          }
+        },
+
+        loadSession() {
+          const t = localStorage.getItem('mx_access_token');
+          const u = localStorage.getItem('mx_user_id');
+          if (t) {
+            this.accessToken = t;
+            this.userId = u || '';
+            this.afterLogin();
+            if (typeof this.fetchRoomsWithNames === 'function') this.fetchRoomsWithNames();
+          }
+        },
+
+        logout() {
+          this.accessToken = '';
+          this.userId = '';
+          this.roomId = '';
+          this.rooms = [];
+          this.messages = [];
+          this.newMessage = '';
+          localStorage.removeItem('mx_access_token');
+          localStorage.removeItem('mx_user_id');
+          if (this.refreshTimer) {
+            clearInterval(this.refreshTimer);
+            this.refreshTimer = null;
+          }
+        },
+
+        login,
+        fetchRoomsWithNames,
+        createRoom,
+        joinRoom,
+        inviteToRoom,
+        fetchMessages,
+        sendMessage
+      }
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

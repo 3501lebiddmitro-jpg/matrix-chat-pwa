@@ -1,0 +1,36 @@
+<template x-if="accessToken">
+  <div class="sidebar bg-gray-50 p-4 border-r border-gray-200 flex flex-col">
+    <h2 class="text-lg font-semibold mb-3">Кімнати</h2>
+    <ul class="room-list overflow-y-auto flex-grow mb-3">
+      <template x-for="room in rooms" :key="room.room_id">
+        <li
+          @click="roomId = room.room_id; fetchMessages()"
+          :class="{'active': room.room_id === roomId}"
+          class="cursor-pointer rounded"
+          x-text="room.name || room.room_id">
+        </li>
+      </template>
+    </ul>
+
+    <input
+      x-model="newRoomName"
+      placeholder="Назва кімнати"
+      class="border p-2 rounded mb-2"
+    />
+    <button @click="createRoom()" class="bg-blue-500 text-white p-2 rounded mb-2">Створити</button>
+
+    <input
+      x-model="joinRoomId"
+      placeholder="ID кімнати для входу"
+      class="border p-2 rounded mb-2"
+    />
+    <button @click="joinRoom()" class="bg-green-500 text-white p-2 rounded mb-2">Приєднатися</button>
+
+    <input
+      x-model="inviteUser"
+      placeholder="@user:matrix.org"
+      class="border p-2 rounded mb-2"
+    />
+    <button @click="inviteToRoom()" class="bg-purple-500 text-white p-2 rounded">Запросити</button>
+  </div>
+</template>

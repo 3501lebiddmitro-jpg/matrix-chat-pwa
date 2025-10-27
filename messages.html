@@ -1,0 +1,31 @@
+<template x-if="accessToken && roomId">
+  <div class="flex flex-col h-full">
+    <div class="flex items-center justify-between mb-2">
+      <div class="text-sm text-gray-600 break-all" x-text="roomId"></div>
+      <button @click="logout()" class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 text-sm">Вийти</button>
+    </div>
+
+    <div id="messagesScroll" class="flex-grow overflow-y-auto border p-3 rounded bg-gray-50 mb-3">
+      <template x-for="message in messages" :key="message.event_id">
+        <div class="mb-2">
+          <span class="font-semibold text-blue-600" x-text="message.sender"></span>:
+          <span x-text="message.content.body"></span>
+        </div>
+      </template>
+    </div>
+
+    <textarea
+      x-model="newMessage"
+      placeholder="Введіть повідомлення..."
+      class="border p-2 rounded message-input mb-2 resize-none"
+      @keydown.enter.prevent="sendMessage()"
+    ></textarea>
+    <button
+      @click="sendMessage()"
+      class="bg-blue-500 text-white p-2 rounded hover:bg-blue-600 transition disabled:opacity-50"
+      :disabled="!newMessage || !roomId"
+    >
+      Надіслати
+    </button>
+  </div>
+</template>
